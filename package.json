@@ -1,0 +1,49 @@
+{
+  "name": "stremview",
+  "version": "1.0.0",
+  "description": "A file browser that uses an external MPV",
+  "license": "MIT",
+  "author": "wzdc",
+  "type": "commonjs",
+  "main": "./main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "pack-zip-win": "electron-builder --win zip -c.extraMetadata.isPortable=true",
+    "pack-zip-mac": "electron-builder --mac zip -c.extraMetadata.isPortable=true",
+    "pack-zip-linux": "electron-builder --linux zip -c.extraMetadata.isPortable=true",
+    "dist:win:installer": "electron-builder --win nsis",
+    "dist:mac:installer": "electron-builder --mac dmg pkg",
+    "dist:linux:installer": "electron-builder --linux deb",
+    "dist:win:portable": "electron-builder --win portable",
+    "dist:linux:portable": "electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "basic-ftp": "^6.2.6",
+    "koffi": "^3.3.8",
+    "webdav": "^5.11.0"
+  },
+  "build": {
+    "icon": "icon.png",
+    "appId": "app.wzdc.stremview",
+    "files": [
+      "main/**/*",
+      "page/**/*",
+      "preload.js",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis", "portable", "zip"]
+    },
+    "mac": {
+      "target": ["dmg", "pkg", "zip"]
+    },
+    "linux": {
+      "target": ["deb", "AppImage"]
+    }
+  }
+}

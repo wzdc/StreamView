@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>StremView</title>
+  <link rel="stylesheet" href="style.css">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+</head>
+<body>
+
+  <!-- 图标 -->
+<svg style="display: none;">
+  <!-- 搜索 -->
+  <symbol id="icon-search" viewBox="0 0 1024 1024">
+    <path d="M968.842667 908.501333L726.698667 666.357333A382.293333 382.293333 0 0 0 810.666667 426.666667C810.666667 214.592 638.752 42.666667 426.666667 42.666667 214.592 42.666667 42.666667 214.592 42.666667 426.666667s171.925333 384 384 384c90.666667 0 173.994667-31.413333 239.690666-83.978667l242.144 242.144a42.666667 42.666667 0 0 0 60.341334-60.330667zM426.666667 725.333333c-164.949333 0-298.666667-133.717333-298.666667-298.666666s133.717333-298.666667 298.666667-298.666667c164.96 0 298.666667 133.717333 298.666666 298.666667S591.626667 725.333333 426.666667 725.333333z" p-id="10044" fill="#2c2c2c"></path>
+  </symbol>
+  <!-- 刷新 -->
+  <symbol id="icon-reload" viewBox="0 0 1024 1024">
+    <path d="M803.498667 334.336a341.333333 341.333333 0 1 0 34.133333 280.291556 28.444444 28.444444 0 0 0-54.272-17.066667A284.558222 284.558222 0 0 1 227.555556 512a284.444444 284.444444 0 0 1 527.36-147.968 28.444444 28.444444 0 1 0 48.583111-29.696z" fill="#2c2c2c" p-id="4268"></path><path d="M796.444444 369.777778V227.555556a28.444444 28.444444 0 1 1 56.888889 0v170.666666a28.444444 28.444444 0 0 1-28.444444 28.444445h-170.666667a28.444444 28.444444 0 0 1 0-56.888889H796.444444z" fill="#2c2c2c" p-id="4269"></path>
+  </symbol>
+  <!-- 设置 -->
+  <symbol id="icon-settings" viewBox="0 0 1024 1024">
+    <path d="M448.487619 97.52381l130.096762 0.170666c40.399238 0.073143 73.142857 32.792381 73.191619 73.216l0.048762 21.211429a345.283048 345.283048 0 0 1 71.143619 39.960381l17.408-10.044953a73.313524 73.313524 0 0 1 99.961905 26.819048l65.219047 112.566857a73.313524 73.313524 0 0 1-22.893714 97.816381l-3.974095 2.438095-17.481143 10.093715a341.479619 341.479619 0 0 1-1.292191 83.968l12.361143 7.168a73.313524 73.313524 0 0 1 28.867048 96.329142l-2.023619 3.803429-61.098667 105.813333a73.313524 73.313524 0 0 1-96.329143 28.867048l-3.803428-2.048-16.896-9.752381a341.918476 341.918476 0 0 1-68.291048 38.083048l0.024381 29.062095a73.313524 73.313524 0 0 1-68.754286 73.264762l-4.632381 0.146285-130.121142-0.170666a73.313524 73.313524 0 0 1-73.191619-73.216l-0.048762-35.035429a346.599619 346.599619 0 0 1-57.368381-34.035809l-31.158857 17.944381a73.313524 73.313524 0 0 1-99.986286-26.819048l-65.219048-112.566857a73.313524 73.313524 0 0 1 22.918095-97.816381l3.949715-2.438095 31.719619-18.285715c-2.438095-23.161905-2.56-46.665143-0.219429-70.119619l-35.206095-20.333714a73.313524 73.313524 0 0 1-28.891429-96.329143l2.048-3.803428 61.098667-105.813334a73.313524 73.313524 0 0 1 96.329143-28.867047l3.803429 2.048 30.72 17.724952a341.284571 341.284571 0 0 1 64.609523-39.716571l-0.048762-27.89181a73.313524 73.313524 0 0 1 68.754286-73.264762L448.487619 97.52381z m-0.097524 73.313523l0.073143 74.48381-42.130286 19.846095c-18.041905 8.46019-35.05981 18.919619-50.761142 31.158857l-38.936381 30.403048-71.655619-41.398857-1.852953-1.024-61.074286 105.813333 76.239239 44.007619-4.729905 47.104a268.434286 268.434286 0 0 0 0.170666 55.100952l5.022477 47.445334-73.069715 42.081524 65.194667 112.566857 72.557714-41.740191 38.473143 28.184381a272.579048 272.579048 0 0 0 45.226667 26.819048l42.057143 19.772952 0.146285 81.529905 130.072381 0.170667-0.073143-78.019048 45.202286-18.822095a268.629333 268.629333 0 0 0 53.638095-29.915429l38.448762-27.648 57.904762 33.426286 61.049905-105.813333-55.100952-31.890286 6.826666-48.88381a268.190476 268.190476 0 0 0 1.024-65.950476l-5.12-47.494095 58.928762-34.011429-65.219047-112.566857L718.262857 319.390476l-38.497524-28.086857a272.62781 272.62781 0 0 0-56.051809-31.50019l-45.104762-18.724572-0.121905-70.070857-130.096762-0.170667z m145.895619 210.407619a146.773333 146.773333 0 0 1 53.686857 200.362667 146.407619 146.407619 0 0 1-200.167619 53.638095 146.773333 146.773333 0 0 1-53.662476-200.362666 146.407619 146.407619 0 0 1 200.167619-53.638096z m-136.655238 90.258286a73.48419 73.48419 0 0 0 26.86781 100.278857 73.118476 73.118476 0 0 0 99.961904-26.770285c19.529143-33.865143 9.020952-76.824381-23.186285-98.03581l-3.657143-2.267429-3.803429-2.048a73.118476 73.118476 0 0 0-96.182857 28.842667z" p-id="11118"></path>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span data-i18n class="sidebar-title">文件源 <span class="sub" id="storageCount">0</span></span>
+      <button data-i18n-title type="button" class="add-icon-btn" id="addBtn" title="添加文件源">＋</button>
+    </div>
+    <div class="storage-list" id="storageList"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb" id="breadcrumb"></div>
+
+      <div class="search-box" id="searchBox">
+        <span class="search-icon"><svg class="icon"><use href="#icon-search"></use></svg></span>
+        <input type="text" id="searchInput" data-i18n-placeholder placeholder="搜索…"
+               autocomplete="off" spellcheck="false">
+        <button type="button" class="search-clear" id="searchClear" title="关闭搜索">✕</button>
+      </div>
+      <button type="button" class="icon-btn" data-i18n data-i18n-title id="searchBtn" title="搜索当前文件夹"><svg class="icon"><use href="#icon-search"></use></svg>搜索</button>
+      <button type="button" class="icon-btn" data-i18n data-i18n-title id="refreshBtn" title="刷新当前目录"><svg class="icon"><use href="#icon-reload"></use></svg>刷新</button>
+      <button type="button" class="icon-btn" data-i18n data-i18n-title id="settingsBtn" title="设置"><svg class="icon"><use href="#icon-settings"></use></svg>设置</button>
+    </header>
+    <div class="filelist" id="fileList"></div>
+  </main>
+</div>
+
+<!-- 右键菜单 -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" data-i18n id="ctxEdit">编辑</div>
+  <div class="ctx-item danger" data-i18n id="ctxDelete">删除</div>
+</div>
+
+<!-- 添加/编辑 文件源 -->
+<div class="modal-mask" id="DriveModal">
+  <div class="modal">
+    <button type="button" data-i18n-title class="modal-close" title="关闭">✕</button>
+    <h3 data-i18n id="DriveModalTitle">添加文件源</h3>
+    <div class="modal-body">
+      <div class="field">
+        <label data-i18n>类型</label>
+        <select id="DriveType" class="select">
+          <option data-i18n value="local" selected>本地目录</option>
+          <option value="ftp">FTP</option>
+          <option value="webdav">WebDAV</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n>名称</label>
+        <input id="DriveName" type="text" placeholder="" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>URL</label>
+        <input id="DriveUrl" type="url" placeholder="" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+      <label data-i18n>主机</label>
+      <input id="DriveHost" type="text" placeholder="" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label data-i18n>端口</label>
+      <input id="DrivePort" type="number" placeholder="" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label data-i18n>路径</label>
+      <div class="input-with-btn">
+        <input id="DrivePath" type="text" placeholder="" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn" id="selectFolderBtn">浏览</button>
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n>用户名</label>
+      <input id="DriveUser" type="text" placeholder="" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label data-i18n>密码</label>
+      <input id="DrivePass" type="password" placeholder="" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label>FTPS</label>
+      <select id="DriveFTPS" class="select">
+        <option value="0" selected>off</option>
+        <option value="1">Explicit</option>
+        <option value="2">Implicit</option>
+      </select>
+    </div>
+  </div>
+    <div class="modal-actions">
+      <button type="button" data-i18n class="btn" id="cancelDrive">取消</button>
+      <button type="button" data-i18n class="btn primary" id="saveDrive">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal-mask" id="settingsModal">
+  <div class="modal">
+    <button type="button" data-i18n-title class="modal-close" title="关闭">✕</button>
+    <h3 data-i18n>设置</h3>
+
+    <div class="field" style="margin-top:16px;margin-bottom:0;">
+      <label data-i18n>mpv路径</label>
+      <div class="input-with-btn">
+        <input id="MPVPath" type="text" placeholder="mpv" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn" id="selectFileBtn">选择</button>
+      </div>
+    </div>
+
+    <label class="switch-row">
+      <div>
+        <span data-i18n>显示全部文件</span>
+        <div data-i18n class="desc">默认显示媒体文件，开启后将显示全部文件</div>
+      </div>
+      <input type="checkbox" id="ShowAllFiles">
+    </label>
+
+    <label class="switch-row">
+      <div>
+        <span data-i18n>自动加载字幕</span>
+        <div data-i18n class="desc">自动加载与视频文件同名的字幕文件</div>
+      </div>
+      <input type="checkbox" id="autosub" checked>
+    </label>
+    
+    <label class="switch-row">
+      <div>
+        <span data-i18n>自动加载音频</span>
+        <div data-i18n class="desc">自动加载与视频文件同名的音频文件</div>
+      </div>
+      <input type="checkbox" id="autoaudio">
+    </label>
+    
+    <div class="modal-actions">
+      <button data-i18n type="button" class="btn" id="cancelSettings">取消</button>
+      <button data-i18n type="button" class="btn primary" id="saveSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-mask" id="dialogModal">
+  <div class="modal">
+    <button type="button" class="modal-close" title="关闭">✕</button>
+    <h3 data-i18n>提示</h3>
+    <div class="desc"></div>
+    <div class="modal-actions">
+      <button type="button" data-i18n class="btn" id="canceldialog">取消</button>
+      <button type="button" data-i18n class="btn primary" id="Confirmdialog">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
