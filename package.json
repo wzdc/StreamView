@@ -1,5 +1,5 @@
 {
-  "name": "stremview",
+  "name": "StreamView",
   "version": "1.0.0",
   "description": "A file browser that uses an external MPV",
   "license": "MIT",
@@ -29,7 +29,7 @@
   },
   "build": {
     "icon": "icon.png",
-    "appId": "app.wzdc.stremview",
+    "appId": "app.wzdc.streamview",
     "files": [
       "main/**/*",
       "page/**/*",
