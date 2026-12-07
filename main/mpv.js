@@ -3,10 +3,14 @@ const { spawn } = require('child_process');
 const { config } = require('./config');
 
 // 初始化变量
-let option = { track: {} };
-let PIPE_PATH, mpvProc, client;
+let PIPE_PATH, mpvProc, mpvHwnd, client;
 let focusMpv = async () => false;
+let findHwnd = () => {};
 const responseHandlers = new Map(); // 全局的请求回调映射表：key 是 request_id，value 是 { resolve, reject }
+let option = { 
+    MpvRunning: false, 
+    track: {} 
+};
 
 if (process.platform === 'win32') {
     PIPE_PATH = '\\\\.\\pipe\\mpv-ipc';  // Windows 命名管道
@@ -26,40 +30,28 @@ if (process.platform === 'win32') {
         const SetForegroundWindow = user32.func('bool __stdcall SetForegroundWindow(HWND hWnd)');
         const ShowWindow = user32.func('bool __stdcall ShowWindow(HWND hWnd, int nCmdShow)');
 
-        /**
-         * 根据PID查找可见窗口句柄
-         * @param {number} targetPid
-         * @returns {Promise<bigint|null>}
-         */
-        function findHwndByPid(targetPid) {
-            return new Promise((resolve) => {
-                let foundHwnd = null;
-                const cb = koffi.register((hwndNum, lParam) => {
-                    const h = koffi.as(hwndNum, HWND);
-                    const pidBuf = [0];
-                    GetWindowThreadProcessId(h, pidBuf);
-                    const pid = pidBuf[0];
-
-                    if (pid === targetPid && IsWindowVisible(h)) {
-                        foundHwnd = h;
-                        return false; // 找到后停止枚举
-                    }
-                    return true;
-                }, koffi.pointer(EnumWindowsProc));
-
-                EnumWindows(cb, 0n);
-                koffi.unregister(cb);
-                resolve(foundHwnd);
-            });
+        findHwnd = function findHwndByPid() {
+            mpvHwnd = null;
+            const cb = koffi.register((hwndNum, lParam) => {
+                const h = koffi.as(hwndNum, HWND);
+                const pidBuf = [0];
+                GetWindowThreadProcessId(h, pidBuf);
+                const pid = pidBuf[0];
+                if (pid === mpvProc.pid && IsWindowVisible(h)) {
+                    mpvHwnd = h;
+                    return false; // 找到后停止枚举
+                }
+                return true;
+            }, koffi.pointer(EnumWindowsProc));
+            EnumWindows(cb, 0n);
+            koffi.unregister(cb);
         }
 
         focusMpv = async function () {
-            if (!mpvProc) return false;
-            const hwnd = await findHwndByPid(mpvProc.pid);
-            if (!hwnd) return false;
-            ShowWindow(hwnd, 9);
-            SetWindowPos(hwnd, 0n, 0, 0, 0, 0, 0x0002 | 0x0001)
-            SetForegroundWindow(hwnd)
+            if (!mpvHwnd) return false;
+            ShowWindow(mpvHwnd, 9);
+            SetWindowPos(mpvHwnd, 0n, 0, 0, 0, 0, 0x0002 | 0x0001)
+            SetForegroundWindow(mpvHwnd)
             return true;
         }
     } catch (e) {
@@ -67,11 +59,6 @@ if (process.platform === 'win32') {
     }
 } else {
     PIPE_PATH = '/tmp/mpv-socket'; //unix socket
-}
-
-// 获取状态
-function isMpvRunning() {
-    return !!(client && !client.destroyed);
 }
 
 // 发送 IPC 命令并返回 Promise 以接收响应
@@ -132,8 +119,10 @@ function startMpv() {
         });
 
         mpvProc.on('exit', () => {
-            mpvProc = null;
             client = null;
+            mpvProc = null;
+            mpvHwnd = null;
+            option.MpvRunning = false;
         });
 
         mpvProc.on('spawn', async () => {
@@ -163,7 +152,9 @@ function tryConnectMpvIpc() {
         const sock = net.connect(PIPE_PATH);
         sock.on('connect', () => {
             client = sock;
+            findHwnd();
             init();
+            option.MpvRunning = true;
             sock.on('close', () => {
                 if (client === sock) {
                     client = null;
@@ -188,8 +179,7 @@ function tryConnectMpvIpc() {
 async function init() {
     let buffer = '';
     client.removeAllListeners('data');
-    client.write(JSON.stringify({ command: ["observe_property", 1, "path"] }) + '\n');
-
+    client.write('{"command": ["observe_property", 1, "path"]}\n');
     client.on('data', (data) => {
         buffer += data.toString();
         let lines = buffer.split('\n');
@@ -233,19 +223,15 @@ async function init() {
 function URIChangeevent(uri) {
     if (option.track[uri]) {
         // 加载音频
-        if (config.autoaudio) {
-            for (const audio of option.track[uri].audio) {
-                client.write(JSON.stringify({ command: ['audio-add', audio.url, 'auto'] }) + '\n');
-            }
+        if (config.autoaudio && Array.isArray(option.track[uri].audio) && option.track[uri].audio.length) {
+            client.write(JSON.stringify({ command: ["set_property", "file-local-options/audio-files", option.track[uri].audio]}) + '\n');
         }
 
         // 加载字幕
-        if (config.autosub) {
-            for (const subtitle of option.track[uri].subtitle) {
-                client.write(JSON.stringify({ command: ['sub-add', subtitle.url, 'auto'] }) + '\n');
-            }
+        if (config.autosub && Array.isArray(option.track[uri].subtitle) && option.track[uri].subtitle.length) {
+            client.write(JSON.stringify({ command: ["set_property", "file-local-options/sub-files", option.track[uri].subtitle]}) + '\n');
         }
     }
 }
 
-module.exports = { startMpv, sendCmd, option, isMpvRunning, focusMpv };
+module.exports = { startMpv, sendCmd, option, focusMpv };

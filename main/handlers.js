@@ -318,7 +318,7 @@ const { drive, config, writeconfig } = require('./config');
 
 // ============ player ============ 
 
-const { startMpv, sendCmd , option, isMpvRunning, focusMpv } = require('./mpv');
+const { startMpv, sendCmd , option, focusMpv } = require('./mpv');
 
 // 播放文件
 ipcMain.handle('/player/play', async (_, req) => {
@@ -339,7 +339,9 @@ ipcMain.handle('/player/play', async (_, req) => {
 // 添加文件到V/A/S轨道
 ipcMain.handle('/player/input-file', async (_, req) => {
     try {
-        if (!isMpvRunning() || await sendCmd(["get_property", "idle-active"])) return {success: false, data: '未在播放'};
+        if (!option.MpvRunning || await sendCmd(["get_property", "idle-active"])) {
+          return {success: false, data: '未在播放'};
+        } 
         const { type, file } = req;
         if (type == "video" || type == "image") {
             await sendCmd(['video-add', file, 'select']);

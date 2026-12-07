@@ -244,20 +244,14 @@
       const audioList = [];
       for (const audioTrack of files.audio) {
         if (audioTrack.name.startsWith(data.basename)) {
-          audioList.push({
-            filename: audioTrack.name,
-            url: uri + encodeURIComponent(audioTrack.path).replace(/%2F/g, '/')
-          });
+          audioList.push(uri + encodeURIComponent(audioTrack.path).replace(/%2F/g, '/'));
         }
       }
 
       const subList = [];
       for (const subTrack of files.subtitle) {
         if (subTrack.name.startsWith(data.basename)) {
-          subList.push({
-            filename: subTrack.name,
-            url: uri + encodeURIComponent(subTrack.path).replace(/%2F/g, '/')
-          });
+          subList.push(uri + encodeURIComponent(subTrack.path).replace(/%2F/g, '/'));
         }
       }
 
