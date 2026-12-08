@@ -244,24 +244,77 @@
       const audioList = [];
       for (const audioTrack of files.audio) {
         if (audioTrack.name.startsWith(data.basename)) {
-          audioList.push(uri + encodeURIComponent(audioTrack.path).replace(/%2F/g, '/'));
+          const edl = getedl(audioTrack, data.basename);
+          audioList.push(edl + uri + encodeURIComponent(audioTrack.path).replace(/%2F/g, '/'));
         }
       }
 
       const subList = [];
       for (const subTrack of files.subtitle) {
         if (subTrack.name.startsWith(data.basename)) {
-          subList.push(uri + encodeURIComponent(subTrack.path).replace(/%2F/g, '/'));
+          const edl = getedl(subTrack, data.basename);
+          subList.push(edl + uri + encodeURIComponent(subTrack.path).replace(/%2F/g, '/'));
         }
       }
 
       result[videourl] = {
-        //url: videourl,
-        //filename: data.name,
         audio: audioList,
         subtitle: subList
       };
     }
+
+    function getedl(track, name) {
+      if(track.ext == "mks" || track.ext == "mka") return "";
+
+      // 获取字幕名称
+      name = track.basename.slice(name.length);
+      if(!name) return "";
+
+      const parts = (function(str) {
+        const s = str.split('.');
+        if (s.length !== 1) return s;
+        const squareReg = /\[([^\]]+)\]/g;
+        const squareResult = Array.from(str.matchAll(squareReg), m => m[1]);
+        if (squareResult.length > 0) {
+          return squareResult;
+        }
+        const roundReg = /\(([^)]+)\)/g;
+        return Array.from(str.matchAll(roundReg), m => m[1]);
+      })(name);
+      if(!parts.length) return "";
+      
+      let res = "";
+      let i = parts.length - 1;
+      const tag = parts[i].toLowerCase();
+      if (["default", "forced"].includes(tag)) {
+        res+=",flags=" + tag;
+        i--;
+      }
+      
+      if(parts[i]) {
+        let lang = parts[i];
+        const index = lang.indexOf('-');
+        if (index !== -1) {
+          const n = lang.slice(index + 1);
+          if (n.length >= 1 && n.length <= 8) {
+            lang = lang.slice(0, index);
+          } else {
+            lang = "";
+          }
+        }
+        
+        if(lang && /^[a-zA-Z]{2,3}$/.test(lang)) {
+          res += ",lang=" + parts[i];
+        }
+      }
+
+      if(res) {
+        res = `edl://!no_clip;!track_meta${res};`;
+      } 
+
+      return res;
+    }
+    
 
     return { track: result, data: m3ulist };
   }
