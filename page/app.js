@@ -244,7 +244,7 @@
       const audioList = [];
       for (const audioTrack of files.audio) {
         if (audioTrack.name.startsWith(data.basename)) {
-          const edl = getedl(audioTrack, data.basename);
+          const edl = (audioTrack.ext != "mka") ? getedl(audioTrack.basename) : "";
           audioList.push(edl + uri + encodeURIComponent(audioTrack.path).replace(/%2F/g, '/'));
         }
       }
@@ -252,7 +252,7 @@
       const subList = [];
       for (const subTrack of files.subtitle) {
         if (subTrack.name.startsWith(data.basename)) {
-          const edl = getedl(subTrack, data.basename);
+          const edl = (subTrack.ext != "mks") ? getedl(subTrack.basename) : "";
           subList.push(edl + uri + encodeURIComponent(subTrack.path).replace(/%2F/g, '/'));
         }
       }
@@ -263,56 +263,105 @@
       };
     }
 
-    function getedl(track, name) {
-      if(track.ext == "mks" || track.ext == "mka") return "";
-
-      // 获取字幕名称
-      name = track.basename.slice(name.length);
-      if(!name) return "";
-
-      const parts = (function(str) {
-        const s = str.split('.');
-        if (s.length !== 1) return s;
-        const squareReg = /\[([^\]]+)\]/g;
-        const squareResult = Array.from(str.matchAll(squareReg), m => m[1]);
-        if (squareResult.length > 0) {
-          return squareResult;
+    function getedl(name) {
+      if (!name || name.length < 2) {
+        return "";
+      }
+    
+      const HEARING_IMPAIRED_SUFFIXES = new Set(["sdh", "hi", "cc"]);
+      const DIRECT_FLAG_TAGS = new Set(["forced", "default"]);
+    
+      function isAsciiAlpha(ch) {
+        return (ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z");
+      }
+    
+      function normalizeFlagTag(rawTag) {
+        const tag = rawTag.toLowerCase();
+        if (HEARING_IMPAIRED_SUFFIXES.has(tag)) {
+          return "hearing_impaired";
         }
-        const roundReg = /\(([^)]+)\)/g;
-        return Array.from(str.matchAll(roundReg), m => m[1]);
-      })(name);
-      if(!parts.length) return "";
-      
-      let res = "";
-      let i = parts.length - 1;
-      const tag = parts[i].toLowerCase();
-      if (["default", "forced"].includes(tag)) {
-        res+=",flags=" + tag;
-        i--;
+        if (DIRECT_FLAG_TAGS.has(tag)) {
+          return tag;
+        }
+        return null;
       }
       
-      if(parts[i]) {
-        let lang = parts[i];
-        const index = lang.indexOf('-');
-        if (index !== -1) {
-          const n = lang.slice(index + 1);
-          if (n.length >= 1 && n.length <= 8) {
-            lang = lang.slice(0, index);
-          } else {
-            lang = "";
-          }
+      function end(lang, flags) {
+        let edl = "";
+        
+        if(flags.length !== 0) {
+          edl += ",flags=" + flags.join("+");
         }
         
-        if(lang && /^[a-zA-Z]{2,3}$/.test(lang)) {
-          res += ",lang=" + parts[i];
+        if(lang) {
+          edl += ",lang=" + lang;
+        }
+        
+        return edl ? `edl://!no_clip;!track_meta${edl};` : "";
+      }
+    
+      const flags = [];
+      let langLength = 0;
+      let i = name.length - 1;
+      let suffixesLength = 0;
+    
+      let delimiter = ".";
+      if (name[i] === ")") {
+        delimiter = "(";
+        i--;
+      }
+      if (i >= 0 && name[i] === "]") {
+        delimiter = "[";
+        i--;
+      }
+    
+      while (true) {
+        while (i >= 0 && isAsciiAlpha(name[i])) {
+          langLength++;
+          i--;
+        }
+        
+        if (i >= 0 && langLength >= 2 && name[i] === delimiter) {
+          const rawTag = name.slice(i + 1, i + 1 + langLength);
+          const normalizedFlag = normalizeFlagTag(rawTag);
+          
+          if (normalizedFlag !== null) {
+            if (!flags.includes(normalizedFlag)) {
+              flags.push(normalizedFlag);
+            }
+            langLength = 0;
+            i -= delimiter !== "." ? 2 : 1;
+            continue;
+          }
+        }
+    
+        if (
+          langLength < suffixesLength + 1 ||
+          langLength > suffixesLength + 8
+        ) {
+          return end("", flags);
+        }
+    
+        if (i >= 0 && name[i] === "-") {
+          langLength++;
+          i--;
+          suffixesLength = langLength;
+        } else {
+          break;
         }
       }
-
-      if(res) {
-        res = `edl://!no_clip;!track_meta${res};`;
-      } 
-
-      return res;
+    
+      if (
+        langLength < suffixesLength + 2 ||
+        langLength > suffixesLength + 3 ||
+        i <= 0 ||
+        name[i] !== delimiter
+      ) {
+        return end("", flags);
+      }
+    
+      const lang = name.slice(i + 1, i + 1 + langLength);
+      return end(lang, flags);
     }
     
 
